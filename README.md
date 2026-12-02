@@ -1,0 +1,81 @@
+# Visual Recognition Study (XAI-HUM-01): setup guide
+
+A browser experiment comparing how people recognise photos masked by four XAI methods (Grad-CAM, DINO, SmoothGrad, Saliency) with a random-mask control. Every finished run is saved automatically to your Supabase database. A researcher dashboard (`results.html`) analyses the data.
+
+## What's in this folder
+
+| File | What it is |
+|---|---|
+| `index.html`, `app.js`, `style.css` | The study participants take |
+| `config.js` | **The only file you normally edit:** study details, database, Prolific code, timing |
+| `results.html`, `results.js` | Researcher dashboard (open it yourself; nothing is uploaded) |
+| `common.js`, `stimuli.js` | Shared code and the list of images |
+| `stim/` | 108 images: 20 test photos × 5 conditions, 4 attention checks, 2 practice, 2 examples |
+| `lib/jszip.min.js` | Lets the dashboard read OSF ZIP downloads |
+| `supabase.sql` | Creates the database table (run once in Supabase) |
+| `apps-script.gs` | Only if you switch to the Google Sheet option |
+
+## 1. Fill in the study details (config.js)
+
+Open `config.js` in any text editor and fill in `INSTITUTION`, `RESEARCHERS`, `CONTACT_EMAIL` and, once you have it, `ETHICS_REF`. They appear on the consent page and in the footer. Leave a field empty and the page shows a neutral alternative ("pending", "the researcher who shared this link").
+
+Have your professor read the consent text in `index.html` (search for "Purpose of the study") and adjust it to your university's requirements.
+
+## 2. Set up the database: Supabase (free, about 5 minutes)
+
+1. Create a free account at **supabase.com** and click **New project**. Choose a name (e.g. "xai-study"), set a database password (save it somewhere), and pick the region closest to you, e.g. Frankfurt.
+2. When the project is ready, open **SQL Editor → New query**, paste the whole of `supabase.sql`, and click **Run**. This creates:
+   - a `trials` table with one row per answer, 45 columns
+   - a rule that lets participants **add** rows but never read, change or delete them
+   - a small counter, `next_group`, that rotates participants through the 5 Latin-square groups so each group fills evenly
+3. Open **Project Settings → API Keys** and copy the **Project URL** and the **Publishable key** (starts with `sb_publishable_`; older projects call it the `anon` key). Paste them into `SUPABASE_URL` and `SUPABASE_KEY` in `config.js`.
+
+**Never put the secret key (`sb_secret_…` or `service_role`) in config.js.** The publishable key is meant to be public; the secret one is not.
+
+On the free plan, Supabase pauses a project after about a week without activity. If that happens, open the project and click **Restore** before sharing the link again.
+
+**Getting your data:** in Supabase, open **Table Editor → trials → Export → CSV**. Drop that file onto the dashboard (`results.html`). For quick checks, the SQL Editor works too, e.g. `select run_id, count(*) from trials group by run_id;`.
+
+## 3. Put it online: GitHub Pages (free, about 5 minutes)
+
+1. Create a free account at **github.com**. Click **New repository**, name it e.g. `perception-study`, make it **Public**, and create it.
+2. Click **uploading an existing file** and drag in **everything in this folder** (including the `stim` and `lib` folders). Click **Commit changes**.
+3. Go to **Settings → Pages**. Under "Build and deployment" choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
+4. After about a minute your study is live at `https://<your-username>.github.io/perception-study/`.
+
+The repository is public, but it only contains the study, the ImageNet sample images and the publishable key, which can only add rows. Participants' data goes to your private Supabase database, never into the repository.
+
+## 4. Test before sharing
+
+1. Open `https://<you>.github.io/perception-study/?test` and complete the study. `?test` marks the run as a test, so the dashboard leaves it out by default.
+2. In Supabase, open **Table Editor → trials**: 26 new rows should be there.
+3. Export the table as CSV and drop it onto `https://<you>.github.io/perception-study/results.html`.
+
+If saving ever fails (no internet, project paused), the participant is shown a backup code to send you. Paste it into the dashboard under **Paste backup codes**.
+
+## 5. Share it
+
+- **Friends and students:** send `https://<you>.github.io/perception-study/`
+- **Prolific:**
+  - Study URL: `https://<you>.github.io/perception-study/?PROLIFIC_PID={{%PROLIFIC_PID%}}&STUDY_ID={{%STUDY_ID%}}&SESSION_ID={{%SESSION_ID%}}`
+  - Completion: choose "I'll redirect them using a URL", and copy the completion code into `PROLIFIC_COMPLETION_CODE` in `config.js`. Participants are sent back to Prolific automatically, only after their data has been saved.
+  - Devices: allow desktop only.
+
+## Design
+
+- **Conditions:** Grad-CAM, DINO, SmoothGrad, Saliency (your 70%-hidden images) and **Random**: 70% hidden by a smooth random field (blob sizes similar to Grad-CAM, positions random, fixed per photo). All in the same white-fill style. The random masks were made from the original ImageNet photos, which match your images exactly.
+- **Latin square:** test photo *j* (0–3) of category *c* (0–4) is shown under condition (*j* + *c* + group) mod 5. Each person sees every photo once and 4 photos per condition; across the 5 groups every photo appears under every condition.
+- **Test photos (4 per category):** cats: tabby, tiger cat, Persian, Siamese · dogs: Labrador, beagle, golden retriever, German shepherd · birds: goldfinch, robin, toucan, bee-eater · cars: sports car, cab, minivan, limousine · boats: canoe, speedboat, catamaran, lifeboat.
+- **Attention checks (unmasked):** Egyptian cat, Pembroke corgi, lorikeet, container ship. **Practice:** bald eagle (Grad-CAM), racer (SmoothGrad), with feedback.
+- **Trial:** 500 ms fixation, 2 s photo, answer with keys 1–6 or a click, at any time after the photo appears. Images are shown at 448 px (2×) on most laptops, otherwise 336 px. The size is recorded.
+- **Exclusions (dashboard, adjustable in config.js):** under 75% attention checks correct; over 20% of answers under 200 ms; 10 or more identical answers in a row; test runs.
+
+## Comparing with the model
+
+Run ResNet-50 on each image in `stim/<photo>/<condition>.png` and save a CSV with columns `photo_id, condition, model_correct` (1 if the model's top class falls in the photo's category), and optionally `model_confidence`. Drop it onto the dashboard. It then shows model vs human accuracy per condition, agreement per stimulus (Cohen's κ), and whether people and the model rank the methods the same way (Spearman ρ). The exported CSV includes the model columns.
+
+## Other databases
+
+Change `STORAGE` in `config.js`:
+- **OSF via DataPipe:** `'datapipe'`. Create an experiment at pipe.jspsych.org linked to an OSF project, turn on data collection and condition assignment (5 conditions), and paste its ID into `DATAPIPE_ID`. The dashboard reads the ZIP you download from OSF.
+- **Google Sheet:** `'sheets'`. Follow the steps at the top of `apps-script.gs` and paste the web-app URL into `SHEETS_URL`.

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Visual Recognition Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top" id="topbar"><span><b data-cfg="INSTITUTION_OR">Research study</b> · <span data-cfg="STUDY_TITLE"></span></span><span>Study <span data-cfg="STUDY_CODE"></span></span></div>
+
+<!-- 1 Welcome -->
+<section id="s-welcome" class="wrap">
+  <div class="page">
+    <div>
+      <h1><span data-cfg="STUDY_TITLE" style="color:inherit"></span>. <span>Help us understand how people recognise partly hidden photos.</span></h1>
+      <div class="cards c3">
+        <div class="card"><div class="big"><span data-cfg="ESTIMATED_MINUTES"></span> min</div><p>One short session, start to finish.</p></div>
+        <div class="card"><div class="big">26 photos</div><p>Each shown for 2 seconds. You say what it shows.</p></div>
+        <div class="card"><div class="big">Anonymous</div><p>No name or email. Answers are stored under a random code.</p></div>
+      </div>
+      <h2>Before you begin. <span>You'll need:</span></h2>
+      <div class="cards c3">
+        <div class="card"><h3>A computer</h3><p>Laptop or desktop with a keyboard. Phones and tablets aren't supported.</p></div>
+        <div class="card"><h3>A quiet moment</h3><p>About <span data-cfg="ESTIMATED_MINUTES"></span> minutes without interruptions.</p></div>
+        <div class="card"><h3>Age 18 or over</h3><p>Taking part is voluntary. You can stop at any time.</p></div>
+      </div>
+      <div class="actions"><button class="btn" id="goConsent">Get started</button><span id="loadMsg" class="small muted">Loading images…</span></div>
+    </div>
+    <aside class="help">
+      <details class="tip"><summary><span>Who is running this study?<small>About the research team.</small></span></summary>
+        <div><p data-cfg="ABOUT"></p></div></details>
+      <details class="tip"><summary><span>What is this research about?<small>The short version.</small></span></summary>
+        <div>Computers can now recognise objects in photos. We are studying how people recognise photos when parts of them are missing, so we can compare human and computer vision.</div></details>
+      <details class="tip"><summary><span>How is my data used?<small>Privacy at a glance.</small></span></summary>
+        <div>We record your answers, response times and three short questions. No name, email or IP address is stored. <span data-cfg="STORAGE_TEXT"></span></div></details>
+    </aside>
+  </div>
+</section>
+
+<!-- 2 Consent -->
+<section id="s-consent" class="wrap" hidden>
+  <div class="page">
+    <div>
+      <h1>Consent. <span>Please read before you begin.</span></h1>
+      <div class="doc" tabindex="0" aria-label="Participant information">
+        <h4>Purpose of the study</h4>
+        <p>This study looks at how well people recognise objects in photos when large parts of each photo are hidden. Your answers will be compared with how computer vision models behave on the same images.</p>
+        <h4>What you will do</h4>
+        <p>You will see 26 photos, one at a time, each for 2 seconds. For each photo you choose what it shows: cat, dog, bird, car, boat, or "Can't tell". At the end there are a few short questions. It takes about <span data-cfg="ESTIMATED_MINUTES"></span> minutes.</p>
+        <h4>Risks and benefits</h4>
+        <p>There are no known risks beyond those of everyday computer use. There is no direct benefit to you. If you were recruited through Prolific, you will be paid the amount shown there.</p>
+        <h4>Voluntary participation</h4>
+        <p>Taking part is voluntary. You may stop at any time by closing this page; nothing is sent until you reach the end. Because no identifying information is collected, answers cannot be removed after they are submitted.</p>
+        <h4>Your data</h4>
+        <ul>
+          <li>We collect your answers, response times, your answers to the final questions, and basic technical details (screen size and browser).</li>
+          <li>We do not collect your name, email or IP address. If you take part through Prolific, your Prolific ID is stored only so your submission can be approved and paid.</li>
+          <li><span data-cfg="STORAGE_TEXT"></span> Only the research team has access.</li>
+          <li>Results will be reported only in summary form. Anonymised data may be shared with other researchers.</li>
+        </ul>
+        <h4>Contact</h4>
+        <p data-cfg="CONTACT_TEXT"></p>
+        <dl class="ref"><dt>Study</dt><dd><span data-cfg="STUDY_CODE"></span>, version <span data-cfg="VERSION"></span></dd><dt>Research team</dt><dd data-cfg="RESEARCHERS_OR"></dd><dt>Ethics approval</dt><dd data-cfg="ETHICS_OR"></dd></dl>
+      </div>
+      <h2>Your agreement. <span>Select all three to continue.</span></h2>
+      <div class="cards" id="consentBoxes">
+        <label class="opt check"><input type="checkbox" id="cAge"><span class="box" aria-hidden="true">✓</span><span><span class="t">I am 18 years of age or older.</span></span></label>
+        <label class="opt check"><input type="checkbox" id="cRead"><span class="box" aria-hidden="true">✓</span><span><span class="t">I have read and understood the information above.</span></span></label>
+        <label class="opt check"><input type="checkbox" id="cAgree"><span class="box" aria-hidden="true">✓</span><span><span class="t">I agree to take part, and I know I can stop at any time.</span></span></label>
+      </div>
+      <div class="actions"><button class="btn" id="goSetup" disabled>I agree, continue</button><button class="link" id="decline">I do not wish to take part</button></div>
+    </div>
+    <aside class="help">
+      <details class="tip"><summary><span>Can I stop halfway?<small>Yes, at any time.</small></span></summary><div>Just close the page. Nothing is saved or sent until you reach the final screen.</div></details>
+      <details class="tip"><summary><span>Is anything recorded about me?<small>Only what's listed here.</small></span></summary><div>No camera, microphone, location, name or email. Only your clicks or key presses and how long each one took.</div></details>
+    </aside>
+  </div>
+</section>
+
+<!-- 3 Setup check -->
+<section id="s-setup" class="wrap" hidden>
+  <div class="page">
+    <div>
+      <h1>Quick setup check. <span>It takes ten seconds.</span></h1>
+      <div class="cards c2">
+        <div class="card"><h3>Screen</h3><p id="scrMsg">Checking…</p><p class="state" id="scrState"></p></div>
+        <div class="card"><h3>Keyboard</h3><p>Press the <kbd>5</kbd> key on your keyboard now.</p><p class="state" id="keyState">Waiting for key 5…</p></div>
+      </div>
+      <h2>Your environment. <span>Please confirm.</span></h2>
+      <div class="cards">
+        <label class="opt check"><input type="checkbox" id="cQuiet"><span class="box" aria-hidden="true">✓</span><span><span class="t">I'm somewhere quiet and can focus for the next <span data-cfg="ESTIMATED_MINUTES"></span> minutes.</span><span class="s">Please close other tabs and silence notifications.</span></span></label>
+      </div>
+      <p class="err" id="setupErr" hidden></p>
+      <div class="actions"><button class="btn" id="goInstr" disabled>Continue</button></div>
+    </div>
+    <aside class="help">
+      <details class="tip"><summary><span>Why a keyboard?<small>Speed and accuracy.</small></span></summary><div>You can answer by clicking, but number keys 1 to 6 are quicker, and response time is part of what we measure.</div></details>
+      <details class="tip"><summary><span>My window is too small.<small>An easy fix.</small></span></summary><div>Make your browser window full screen, or zoom out with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> and <kbd>−</kbd>, then press 5 again.</div></details>
+    </aside>
+  </div>
+</section>
+
+<!-- 4 Instructions -->
+<section id="s-instr" class="wrap" hidden>
+  <div class="page">
+    <div>
+      <h1>How it works. <span>Four steps for every photo.</span></h1>
+      <div class="cards c4">
+        <div class="card"><div class="big">+</div><h3>Look at the cross</h3><p>It appears for half a second.</p></div>
+        <div class="card"><div class="big">2 s</div><h3>See the photo</h3><p>Shown for 2 seconds, then it disappears.</p></div>
+        <div class="card"><div class="big">1–6</div><h3>Choose</h3><p>Press a number key or click your answer.</p></div>
+        <div class="card"><div class="big">→</div><h3>Next photo</h3><p>The next one starts automatically.</p></div>
+      </div>
+      <h2>Parts of each photo are hidden. <span>Two examples.</span></h2>
+      <p class="muted">In every photo most of the image has been removed. Sometimes what's left is one area; sometimes it's scattered dots. Both examples below show a car.</p>
+      <div class="ex">
+        <figure><img id="ex1" alt="Example: a car with most of the photo hidden, one area left"><figcaption>One area visible. Answer: <b>Car</b> (<kbd>4</kbd>)</figcaption></figure>
+        <figure><img id="ex2" alt="Example: a car with most of the photo hidden, scattered dots left"><figcaption>Scattered dots visible. Answer: <b>Car</b> (<kbd>4</kbd>)</figcaption></figure>
+      </div>
+      <h2>Your answers. <span>Six options, every time.</span></h2>
+      <div class="answers" id="keymap" aria-hidden="true"></div>
+      <p style="margin-top:18px">Answer as <b>quickly and accurately</b> as you can. You can answer while the photo is showing or after it disappears. If you have a reasonable guess, choose it; use <b>Can't tell</b> only when you have no idea.</p>
+      <div class="actions"><button class="btn" id="goPractice">Start 2 practice photos</button><span class="small muted">or press <kbd>Space</kbd></span></div>
+    </div>
+    <aside class="help">
+      <details class="tip"><summary><span>Why are parts hidden?<small>What we're measuring.</small></span></summary><div>Different methods decide which parts of a photo to keep. We want to know how recognisable each version is to people.</div></details>
+      <details class="tip"><summary><span>What if I'm not sure?<small>Go with your best guess.</small></span></summary><div>A best guess is more useful to us than "Can't tell". Use "Can't tell" only when you truly have no idea.</div></details>
+    </aside>
+  </div>
+</section>
+
+<!-- 5 Between blocks -->
+<section id="s-ready" class="wrap" hidden>
+  <h1>Practice complete. <span>Now the main part: 24 photos.</span></h1>
+  <div class="cards c3" style="max-width:860px">
+    <div class="card"><div class="big">24</div><p>photos, no feedback from now on</p></div>
+    <div class="card"><div class="big">~2 min</div><p>keep going without breaks</p></div>
+    <div class="card"><div class="big">1–6</div><p>keep your fingers near the number keys</p></div>
+  </div>
+  <div class="actions"><button class="btn" id="goMain">Start</button><span class="small muted">or press <kbd>Space</kbd></span></div>
+</section>
+
+<!-- 6 Trial -->
+<section id="s-trial" class="trial" hidden>
+  <div class="prog"><div class="bar"><i id="barI"></i></div><span id="progT"></span></div>
+  <div class="stage" id="stage"><div class="blank" id="blank" hidden></div><span class="fix" id="fix">+</span><img id="stim" alt=""></div>
+  <div class="answers off" id="answers"></div>
+  <div class="fb" id="fb" hidden><p id="fbT"></p><button class="btn" id="fbGo">Continue</button></div>
+</section>
+
+<!-- 7 Questions -->
+<section id="s-q" class="wrap" hidden>
+  <h1>Almost done. <span>A few quick questions.</span></h1>
+  <form id="qForm" novalidate style="max-width:860px">
+    <h2>How difficult was the task overall?</h2>
+    <div class="cards c5" data-q="difficulty"></div>
+    <h2>Were 2 seconds enough to see each photo?</h2>
+    <div class="cards c3" data-q="enough"></div>
+    <h2>Your age range. <span>Optional.</span></h2>
+    <div class="cards c5" data-q="age"></div>
+    <h2>Your eyesight. <span>Optional.</span></h2>
+    <div class="cards c3" data-q="vision"></div>
+    <h2><label for="qCom">Anything else? <span>Optional.</span></label></h2>
+    <textarea id="qCom" maxlength="1000" placeholder="Anything confusing, too fast, or not working?"></textarea>
+    <p class="err" id="qErr" hidden>Please answer the first two questions.</p>
+    <div class="actions"><button class="btn" type="submit" id="qGo">Submit my responses</button></div>
+  </form>
+</section>
+
+<!-- 8 Saving / done -->
+<section id="s-done" class="wrap" hidden>
+  <div id="saving"><div class="spinner" aria-hidden="true"></div><h1>Submitting. <span>Saving your responses securely…</span></h1></div>
+  <div id="saved" hidden>
+    <h1>Thank you. <span>Your responses have been recorded.</span></h1>
+    <div class="cards c2" style="max-width:860px">
+      <div class="card"><h3>Reference number</h3><p class="big" id="refNo" style="color:var(--ink)"></p><p>Quote this if you contact the research team.</p></div>
+      <div class="card" id="prolificCard" hidden><h3>Prolific</h3><p>Taking you back to Prolific to complete your submission…</p><div class="actions" style="margin-top:14px"><a class="btn" id="prolificBtn">Return to Prolific</a></div></div>
+      <div class="card" id="closeCard"><h3>All done</h3><p>You can close this page now. Thank you for taking part.</p></div>
+    </div>
+  </div>
+  <div id="failed" hidden style="max-width:860px">
+    <h1>One last step. <span>We couldn't reach our server.</span></h1>
+    <p>Your answers are complete but couldn't be sent automatically. Please copy the code below and send it to the research team<span id="failWho"></span>. It contains only your answers.</p>
+    <textarea id="codeT" class="code" readonly></textarea>
+    <div class="actions"><button class="btn" id="copyCode">Copy code</button><button class="link" id="retry">Try sending again</button><span id="copyMsg" class="small muted"></span></div>
+    <div id="failProlific" hidden><p style="margin-top:18px">Then return to Prolific:</p><a class="btn" id="prolificBtn2">Return to Prolific</a></div>
+  </div>
+</section>
+
+<!-- Declined -->
+<section id="s-declined" class="wrap" hidden>
+  <h1>No problem. <span>Thank you for your time.</span></h1>
+  <p>Nothing has been recorded. You can close this page.</p>
+  <div id="declineProlific" hidden><p>If you came from Prolific, please return the study there so another person can take your place.</p></div>
+</section>
+
+<footer><span data-cfg="STUDY_TITLE"></span><span>Study <span data-cfg="STUDY_CODE"></span> · v<span data-cfg="VERSION"></span></span><span>Ethics: <span data-cfg="ETHICS_OR"></span></span><span data-cfg="CONTACT_SHORT"></span></footer>
+
+<script src="config.js"></script>
+<script src="stimuli.js"></script>
+<script src="common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

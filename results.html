@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Study Results Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin-bottom:8px}
+.kpis .card b{display:block;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis .card span{font-size:14px;color:var(--grey)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid #e8e8ed;text-align:left;vertical-align:middle}
+thead th{font-size:13px;font-weight:600;color:var(--grey);border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{display:grid;grid-template-columns:minmax(80px,1fr) 3.4em;gap:10px;align-items:center;min-width:180px}
+.meter s{position:relative;display:block;height:10px;border-radius:5px;background:#e8e8ed;text-decoration:none}
+.meter s i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--blue)}
+.meter s::after{content:"";position:absolute;left:20%;top:-4px;bottom:-4px;border-left:1.5px dashed var(--soft)}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+tr.ctl td{color:var(--grey)}
+.heat td.n small{display:block;font-size:12px;color:var(--grey)}
+.tag{font-size:12px;padding:2px 9px;border-radius:10px;background:var(--panel);white-space:nowrap}
+.tag.x{background:#fdecea;color:var(--bad)}.tag.ok{background:#e6f4ea;color:var(--ok)}
+.drop{border:1.5px dashed var(--line);border-radius:18px;padding:26px;text-align:center;color:var(--grey);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--blue);background:#f2f8ff}
+.drop input{display:none}
+.smallbtn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:980px;padding:5px 12px;cursor:pointer}
+.note{font-size:14px;color:var(--grey);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="top"><span><b>Researcher dashboard</b> · <span id="tTitle"></span></span><span>Study <span id="tCode"></span></span></div>
+<div class="wrap">
+  <h1>Results. <span id="headline">Load your data to begin.</span></h1>
+
+  <div class="cards c2">
+    <div class="drop" id="drop"><label for="files" style="cursor:pointer"><span class="t" style="color:var(--ink);font-weight:600">Add data files</span><br>Drop CSV files or a ZIP from OSF here, or click to choose.</label><input type="file" id="files" multiple accept=".csv,.zip,text/csv,application/zip"></div>
+    <div class="drop" id="dropModel"><label for="mfile" style="cursor:pointer"><span class="t" style="color:var(--ink);font-weight:600">Add model verdicts (optional)</span><br>CSV with photo_id, condition, model_correct.</label><input type="file" id="mfile" accept=".csv,text/csv"></div>
+  </div>
+  <details class="tip" style="margin-top:14px"><summary><span>Paste backup codes<small>From participants whose answers couldn't be sent automatically.</small></span></summary>
+    <div><textarea id="codes" class="code" placeholder="XS1.z.…"></textarea><div class="actions" style="margin-top:12px"><button class="btn" id="addCodes">Add codes</button></div></div></details>
+  <p class="note" id="loadMsg">Nothing loaded yet.</p>
+
+  <div id="out" hidden>
+    <h2>Overview. <span id="ovSub"></span></h2>
+    <div class="kpis" id="kpis"></div>
+    <p class="note" id="exNote"></p>
+
+    <h2>Accuracy by condition. <span>Test photos, included participants.</span></h2>
+    <div class="scroll"><table id="tCond"></table></div>
+    <p class="note">Dashed line: chance (20%, five categories). "vs random" is the difference from the random-mask control in percentage points.</p>
+
+    <div id="modelBlock" hidden>
+      <h2>Humans vs the model. <span>Same masked images.</span></h2>
+      <div class="kpis" id="mKpis"></div>
+      <div class="scroll"><table id="tModel"></table></div>
+      <p class="note">A stimulus counts as recognised by people when more than half of its ratings are correct. κ is Cohen's kappa between that and the model's verdict. ρ is the Spearman correlation between the methods ranked by human accuracy and by model accuracy.</p>
+    </div>
+
+    <h2>Category × condition. <span>Accuracy and number of trials.</span></h2>
+    <div class="scroll"><table id="tCat" class="heat"></table></div>
+    <details class="tip" style="margin-top:14px"><summary><span>Photo × condition<small>Every stimulus.</small></span></summary><div class="scroll"><table id="tPhoto" class="heat"></table></div></details>
+
+    <h2>Feedback.</h2>
+    <div id="fb"></div>
+
+    <h2>Participants. <span id="pSub"></span></h2>
+    <label class="opt check" style="max-width:520px;margin-bottom:14px"><input type="checkbox" id="incTest"><span class="box" aria-hidden="true">✓</span><span><span class="t">Include test runs</span><span class="s">Runs started from a link ending in ?test</span></span></label>
+    <div class="scroll"><table id="tPpl"></table></div>
+
+    <h2>Export.</h2>
+    <div class="actions" style="margin-top:0"><button class="btn" id="dlCsv">Download trial-level CSV</button><button class="link" id="cpCsv">Copy CSV</button><span id="exMsg" class="small muted"></span></div>
+    <textarea id="csvBox" class="code" hidden readonly></textarea>
+  </div>
+</div>
+<footer><span>Data stays in this browser; nothing on this page is uploaded.</span></footer>
+<script src="lib/jszip.min.js"></script>
+<script src="config.js"></script>
+<script src="stimuli.js"></script>
+<script src="common.js"></script>
+<script src="results.js"></script>
+</body>
+</html>

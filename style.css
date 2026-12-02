@@ -1,0 +1,97 @@
+/* VOICE  calm, exact, institutional: a well-made checkout flow applied to a research study
+   IDEA   the option-card language of a product configurator: big black + grey headlines, rounded bordered choices
+   PICTURE the stimulus itself, centred on white; elsewhere the choice cards are the picture
+   COLOUR white ground, ink #1d1d1f, secondary grey #6e6e73, hairline #d2d2d7, panels #f5f5f7, one blue #0071e3
+   TYPE   system UI face (San Francisco on Apple devices), Inter as fallback
+   LAYOUT main column + 320px help column on wide screens; one column below 900px */
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--grey:#6e6e73;--soft:#86868b;--line:#d2d2d7;--panel:#f5f5f7;--blue:#0071e3;--blue-d:#0066cc;--ok:#1d7f3a;--bad:#c9302c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+[hidden]{display:none!important}
+a{color:var(--blue-d);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px max(4vw,16px);border-bottom:1px solid #e8e8ed;font-size:13px;color:var(--grey)}
+.top b{color:var(--ink);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,16px) 48px}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px;align-items:start}
+@media(max-width:900px){.page{grid-template-columns:1fr}}
+h1{font-size:clamp(30px,3.4vw,40px);line-height:1.1;letter-spacing:-.015em;font-weight:600;margin:0 0 28px;text-wrap:balance}
+h1 span,h2 span{color:var(--soft)}
+h2{font-size:24px;line-height:1.17;letter-spacing:-.01em;font-weight:600;margin:40px 0 16px}
+p{margin:0 0 14px;max-width:68ch}
+.muted{color:var(--grey)}.small{font-size:14px}
+/* cards */
+.cards{display:grid;gap:14px}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:700px){.c3,.c4,.c5{grid-template-columns:repeat(2,minmax(0,1fr))}.c2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:#fff}
+.card h3{font-size:19px;line-height:1.2;font-weight:600;margin:0 0 8px}
+.card p{font-size:14px;color:var(--grey);margin:0}
+.card .big{font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin-bottom:6px}
+label.opt,button.opt,div.opt{display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);border-radius:18px;padding:18px 22px;background:#fff;min-height:64px;transition:border-color .15s,box-shadow .15s}
+label.opt:hover,button.opt:hover{border-color:var(--soft)}
+label.opt input{position:absolute;opacity:0;pointer-events:none}
+label.opt{position:relative}
+label.opt.on,button.opt.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+label.opt:focus-within,button.opt:focus-visible{outline:4px solid rgba(0,113,227,.25);outline-offset:1px}
+.opt .t{font-size:17px;font-weight:600;line-height:1.25}.opt .s{font-size:14px;color:var(--grey);line-height:1.35}
+.opt.check{flex-direction:row;align-items:flex-start;gap:14px}
+.opt.check .box{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--soft);margin-top:1px;display:grid;place-items:center;color:#fff;font-size:15px;line-height:1}
+.opt.check.on .box{background:var(--blue);border-color:var(--blue)}
+/* help column */
+.help{display:grid;gap:14px;position:sticky;top:24px}
+details.tip{background:var(--panel);border-radius:18px;padding:20px 22px}
+details.tip summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:12px;font-weight:600;font-size:15px;line-height:1.35}
+details.tip summary::-webkit-details-marker{display:none}
+details.tip summary::after{content:"+";width:22px;height:22px;border:1.2px solid var(--grey);border-radius:50%;display:grid;place-items:center;font-weight:400;font-size:17px;line-height:1;color:var(--grey)}
+details.tip[open] summary::after{content:"\2212"}
+details.tip summary small{display:block;font-weight:400;color:var(--grey);margin-top:4px;font-size:15px}
+details.tip div{font-size:14px;color:var(--ink);margin-top:12px;line-height:1.5}
+/* buttons */
+.actions{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:32px}
+.btn{font:inherit;font-size:17px;border:0;border-radius:980px;padding:12px 26px;min-height:46px;background:var(--blue);color:#fff;cursor:pointer}
+.btn:hover{background:#0077ed}.btn:disabled{background:#b6d4f5;cursor:default}
+.btn:focus-visible{outline:4px solid rgba(0,113,227,.3);outline-offset:2px}
+.link{font:inherit;font-size:17px;background:none;border:0;color:var(--blue-d);cursor:pointer;padding:8px 0}
+.link:hover{text-decoration:underline}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--panel)}
+/* consent document */
+.doc{border:1px solid var(--line);border-radius:18px;padding:8px 28px;max-height:52vh;overflow:auto}
+.doc h4{font-size:15px;margin:20px 0 6px}.doc p,.doc li{font-size:15px;color:#333}.doc ul{padding-left:20px;margin:0 0 12px}
+.ref{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 16px;font-size:14px;margin:18px 0 4px}
+.ref dt{color:var(--grey)}.ref dd{margin:0}
+/* checks */
+.state{font-size:14px;font-weight:600}.state.ok{color:var(--ok)}.state.no{color:var(--bad)}
+/* examples */
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.ex figure{margin:0;background:var(--panel);border-radius:18px;padding:18px;display:grid;justify-items:center;gap:10px}
+.ex img{width:min(200px,100%);aspect-ratio:1;display:block}
+.ex figcaption{font-size:14px;color:var(--grey);text-align:center}
+/* trial */
+.trial{min-height:calc(100vh - 50px);display:flex;flex-direction:column;align-items:center;padding:18px 16px 32px}
+.prog{width:min(560px,100%);display:flex;align-items:center;gap:14px;font-size:13px;color:var(--grey);margin-bottom:clamp(14px,3vh,30px)}
+.bar{flex:1;height:4px;border-radius:2px;background:#e8e8ed;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.stage{position:relative;display:grid;place-items:center}
+.stage img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.stage.px img{image-rendering:pixelated}
+.stage.on img{visibility:visible}
+.fix{font-size:44px;font-weight:300;line-height:1;user-select:none}
+.blank{position:absolute;inset:0;border:1.5px dashed var(--line);border-radius:4px}
+.answers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:min(780px,100%);margin-top:clamp(16px,3vh,30px)}
+@media(max-width:640px){.answers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.answers .opt{align-items:center;text-align:center;padding:12px 6px;min-height:74px;border-radius:14px}
+.answers .opt .s{font-size:12px}
+.answers.off .opt{opacity:.38;pointer-events:none}
+.fb{min-height:104px;text-align:center;margin-top:18px}
+.good{color:var(--ok);font-weight:600}.warn{color:var(--bad);font-weight:600}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:110px;resize:vertical}
+textarea:focus{outline:4px solid rgba(0,113,227,.2);border-color:var(--blue)}
+textarea.code{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:120px;overflow-wrap:anywhere}
+.err{color:var(--bad);font-size:14px;margin-top:12px}
+.spinner{width:28px;height:28px;border:3px solid #e8e8ed;border-top-color:var(--blue);border-radius:50%;animation:spin .9s linear infinite;margin:8px 0 18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 40px;border-top:1px solid #e8e8ed;font-size:12px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.opt.check{justify-content:flex-start}
+.opt.check>span:last-child{display:flex;flex-direction:column;gap:3px}
+td.nw{white-space:nowrap}
