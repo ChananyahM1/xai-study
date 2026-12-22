@@ -84,6 +84,56 @@ const pearson = (x, y) => { const n = x.length; if (n < 3) return NaN; const mx 
 const meter = v => `<div class="meter"><s><i style="width:${isNaN(v) ? 0 : Math.max(0, Math.min(100, v))}%"></i></s><b>${fP(v)}</b></div>`;
 const heat = (k, n) => { const a = pct(k, n); return `<td class="n" style="background:${isNaN(a) ? 'transparent' : `color-mix(in srgb, #0071e3 ${Math.round(a * 0.3)}%, #fff)`}">${fP(a)}<small>n=${n}</small></td>`; };
 
+/* ---------- accuracy graph ---------- */
+// 95% confidence interval of the mean over participants (t distribution).
+const T95 = [0, 12.71, 4.30, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23, 2.20, 2.18, 2.16, 2.14, 2.13, 2.12, 2.11, 2.10, 2.09, 2.09, 2.08, 2.07, 2.07, 2.06, 2.06, 2.06, 2.05, 2.05, 2.05, 2.04];
+function meanCI(a) {
+  const n = a.length; if (n < 3) return null;
+  const m = a.reduce((x, y) => x + y, 0) / n, sd = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (n - 1)), h = (T95[n - 1] || 1.96 + 2.5 / (n - 1)) * sd / Math.sqrt(n);
+  return [Math.max(0, m - h), Math.min(100, m + h)];
+}
+function drawChart(inc, T) {
+  const D = X.CONDS.map(c => {
+    const t = T.filter(r => r.condition === c), k = t.filter(r => r.correct === 1).length;
+    const each = inc.map(p => p.te.filter(r => r.condition === c)).filter(a => a.length).map(a => pct(a.filter(r => r.correct === 1).length, a.length));
+    const ms = model ? window.STIMULI.test.map(p => model[p.id + '|' + c]).filter(Boolean) : [];
+    return { name: X.COND_NAMES[c].replace(' (control)', ''), n: t.length, k, people: pct(k, t.length), ci: meanCI(each), pics: ms.length, ai: ms.length ? 100 * ms.reduce((a, m) => a + (isNaN(m.conf) ? m.correct : m.conf), 0) / ms.length : NaN };
+  });
+  const hasAI = D.some(d => !isNaN(d.ai)), hasCI = D.some(d => d.ci);
+  $('chKey').hidden = !hasAI;
+  $('chSub').textContent = hasAI ? 'People and AI models, 95% of each photo hidden.' : '95% of each photo hidden.';
+  $('chNote').textContent = `Dashed line: what guessing would score with six answers (17%). People: ${inc.length} participant${inc.length === 1 ? '' : 's'}, ${D[0].n} answers per method.` +
+    (hasCI ? ' Thin lines: 95% confidence interval across participants.' : ' Confidence intervals appear from 3 participants.') +
+    (hasAI ? ' AI models: average over the models and all the test photos. An answer counts as correct when it is in the right category.' : '');
+  const W = 1080, H = 380, L = 46, R = 8, top = 22, bot = 40, ph = H - top - bot, gw = (W - L - R) / D.length, bw = 24;
+  const y = v => top + ph * (1 - v / 100);
+  const bar = (x, v, fill) => { const h = y(0) - y(v), r = Math.min(4, h); return h > 0 ? `<path d="M${x} ${y(0)}V${y(v) + r}q0 ${-r} ${r} ${-r}H${x + bw - r}q${r} 0 ${r} ${r}V${y(0)}Z" style="fill:${fill}"/>` : ''; };
+  const label = (x, v, yy) => isNaN(v) ? '' : `<text class="v" x="${x}" y="${yy}" text-anchor="middle">${fP(v)}</text>`;
+  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Accuracy by method. The same numbers are in the tables below.">` +
+    [0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#e8e8ed' : '#86868b'}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join('') +
+    D.map((d, i) => {
+      const cx = L + gw * (i + .5), x1 = hasAI ? cx - bw - 1 : cx - bw / 2, x2 = cx + 1, mid = x1 + bw / 2;
+      const up = d.ci ? Math.min(y(d.ci[1]), y(d.people)) : y(d.people);
+      const w = d.ci ? `<path d="M${mid} ${y(d.ci[0])}V${y(d.ci[1])}M${mid - 4} ${y(d.ci[0])}h8M${mid - 4} ${y(d.ci[1])}h8" stroke="#1d1d1f" stroke-width="1.5" fill="none"/>` : '';
+      return `<g class="grp" tabindex="0" data-i="${i}" role="img" aria-label="${esc(d.name)}: people ${fP(d.people)}${isNaN(d.ai) ? '' : ', AI models ' + fP(d.ai)}"><rect class="hit" x="${L + gw * i}" y="${top}" width="${gw}" height="${ph}"/>` +
+        bar(x1, d.people || 0, 'var(--blue)') + (isNaN(d.ai) ? '' : bar(x2, d.ai, 'var(--ai)')) + w + label(mid - (hasAI ? 5 : 0), d.people, up - 7) + label(x2 + bw / 2 + 5, d.ai, y(d.ai) - 7) +
+        `<text class="m" x="${cx}" y="${H - 14}" text-anchor="middle">${esc(d.name)}</text></g>`;
+    }).join('') +
+    `<line x1="${L}" x2="${W - R}" y1="${y(100 / 6)}" y2="${y(100 / 6)}" stroke="#6e6e73" stroke-dasharray="5 4" pointer-events="none"/></svg><div class="tipbox" hidden></div>`;
+  const box = $('chart').querySelector('.tipbox');
+  $('chart').querySelectorAll('.grp').forEach(g => {
+    const d = D[+g.dataset.i];
+    const on = () => {
+      box.innerHTML = `<b>${esc(d.name)}</b><br>People: <b>${fP(d.people)}</b> (${d.k} of ${d.n} answers)` + (d.ci ? `<br>95% interval: ${Math.round(d.ci[0])}–${Math.round(d.ci[1])}%` : '') + (isNaN(d.ai) ? '' : `<br>AI models: <b>${fP(d.ai)}</b> (${d.pics} photos)`);
+      box.hidden = false;
+      const c = $('chart').getBoundingClientRect(), r = g.getBoundingClientRect(), sl = $('chart').scrollLeft;
+      box.style.top = '8px'; box.style.left = Math.max(sl, Math.min(sl + c.width - box.offsetWidth, r.left - c.left + sl + r.width / 2 - box.offsetWidth / 2)) + 'px';
+    };
+    g.addEventListener('pointerenter', on); g.addEventListener('focus', on);
+    ['pointerleave', 'blur'].forEach(e => g.addEventListener(e, () => { box.hidden = true; }));
+  });
+}
+
 function render() {
   if (!runs.size) return;
   $('out').hidden = false;
@@ -97,6 +147,8 @@ function render() {
   const ex = P.filter(p => !p.inc);
   $('exNote').textContent = (ex.length ? `Excluded: ${ex.map(p => p.id.slice(0, 6) + ' (' + p.why + ')').join(', ')}. ` : 'No exclusions. ') +
     `Rules: at least ${Math.round(C.ATTN_MIN * 100)}% of attention checks correct; at most ${Math.round(C.MAX_FAST * 100)}% of answers under ${C.MIN_RT} ms; fewer than ${C.MAX_STREAK} identical answers in a row.`;
+
+  drawChart(inc, T);
 
   // by condition
   const condAcc = {};

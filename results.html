@@ -30,6 +30,14 @@ tr.ctl td{color:var(--grey)}
 .drop.over{border-color:var(--blue);background:#f2f8ff}
 .drop input{display:none}
 .smallbtn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:980px;padding:5px 12px;cursor:pointer}
+.legend{display:flex;gap:20px;font-size:14px;color:var(--grey);margin-bottom:6px}
+.legend span{display:flex;align-items:center;gap:7px}.legend i{width:12px;height:12px;border-radius:3px}
+:root{--ai:#eb6834}
+.chart{position:relative}
+.chart svg{display:block;width:100%;min-width:640px;height:auto;font:13px/1 inherit;font-family:inherit}
+.chart text{fill:var(--grey);font-size:13px;font-variant-numeric:tabular-nums}.chart text.v{fill:var(--ink);font-weight:600}.chart text.m{fill:var(--ink);font-size:14px}
+.chart .hit{fill:transparent}.chart g.grp:hover .hit,.chart g.grp:focus-visible .hit{fill:rgba(0,0,0,.035)}.chart g.grp{outline:none}
+.tipbox{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:10px 14px;font-size:13px;line-height:1.5;white-space:nowrap;color:var(--grey)}.tipbox b{color:var(--ink)}
 .note{font-size:14px;color:var(--grey);margin:8px 0 0}
 </style>
 </head>
@@ -54,7 +62,12 @@ tr.ctl td{color:var(--grey)}
     <div class="kpis" id="kpis"></div>
     <p class="note" id="exNote"></p>
 
-    <h2>Accuracy by condition. <span>Test photos, included participants.</span></h2>
+    <h2>Accuracy by method. <span id="chSub"></span></h2>
+    <div class="legend" id="chKey"><span><i style="background:var(--blue)"></i>People</span><span><i style="background:var(--ai)"></i>AI models</span></div>
+    <div class="scroll chart" id="chart"></div>
+    <p class="note" id="chNote"></p>
+
+    <h2>The numbers. <span>Test photos, included participants.</span></h2>
     <div class="scroll"><table id="tCond"></table></div>
     <p class="note">Dashed line: chance (17%, six categories). "vs random" is the difference from the random-mask control in percentage points.</p>
 
@@ -62,7 +75,7 @@ tr.ctl td{color:var(--grey)}
       <h2>Humans vs the model. <span>Same masked images.</span></h2>
       <div class="kpis" id="mKpis"></div>
       <div class="scroll"><table id="tModel"></table></div>
-      <p class="note">A stimulus counts as recognised by people when more than half of its ratings are correct. κ is Cohen's kappa between that and the model's verdict. ρ is the Spearman correlation between the methods ranked by human accuracy and by model accuracy.</p>
+      <p class="note">Model accuracy here can differ from the graph: this table counts only pictures people have already seen, and scores each picture right or wrong. A stimulus counts as recognised by people when more than half of its ratings are correct. κ is Cohen's kappa between that and the model's verdict. ρ is the Spearman correlation between the methods ranked by human accuracy and by model accuracy.</p>
     </div>
 
     <h2>Category × condition. <span>Accuracy and number of trials.</span></h2>
@@ -86,6 +99,6 @@ tr.ctl td{color:var(--grey)}
 <script src="config.js?v=2.1"></script>
 <script src="stimuli.js?v=2.1"></script>
 <script src="common.js?v=2.1"></script>
-<script src="results.js?v=2.1"></script>
+<script src="results.js?v=2.2"></script>
 </body>
 </html>
