@@ -1,6 +1,6 @@
 # Visual Recognition Study (XAI-HUM-01): setup guide
 
-A browser experiment comparing how people recognise photos masked by four XAI methods (Grad-CAM, DINO, SmoothGrad, Saliency) with a random-mask control. Every finished run is saved automatically to your Supabase database. A researcher dashboard (`results.html`) analyses the data.
+A browser experiment comparing how people recognise photos with 95% of the pixels hidden, where the visible 5% is chosen by DINO, Grad-CAM, U2-Net, XRAI, Guided Backprop, or at random (control). Every finished run is saved automatically to your Supabase database. A researcher dashboard (`results.html`) analyses the data.
 
 ## What's in this folder
 
@@ -10,7 +10,7 @@ A browser experiment comparing how people recognise photos masked by four XAI me
 | `config.js` | **The only file you normally edit:** study details, database, Prolific code, timing |
 | `results.html`, `results.js` | Researcher dashboard (open it yourself; nothing is uploaded) |
 | `common.js`, `stimuli.js` | Shared code and the list of images |
-| `stim/` | 108 images: 20 test photos × 5 conditions, 4 attention checks, 2 practice, 2 examples |
+| `stim95/` | 225 images: 36 test photos × 6 methods, 4 attention checks, 2 practice, 3 for the instruction example |
 | `lib/jszip.min.js` | Lets the dashboard read OSF ZIP downloads |
 | `supabase.sql` | Creates the database table (run once in Supabase) |
 | `apps-script.gs` | Only if you switch to the Google Sheet option |
@@ -27,7 +27,7 @@ Have your professor read the consent text in `index.html` (search for "Purpose o
 2. When the project is ready, open **SQL Editor → New query**, paste the whole of `supabase.sql`, and click **Run**. This creates:
    - a `trials` table with one row per answer, 45 columns
    - a rule that lets participants **add** rows but never read, change or delete them
-   - a small counter, `next_group`, that rotates participants through the 5 Latin-square groups so each group fills evenly
+   - a small counter, `next_group`, used by version 1 only
 3. Open **Project Settings → API Keys** and copy the **Project URL** and the **Publishable key** (starts with `sb_publishable_`; older projects call it the `anon` key). Paste them into `SUPABASE_URL` and `SUPABASE_KEY` in `config.js`.
 
 **Never put the secret key (`sb_secret_…` or `service_role`) in config.js.** The publishable key is meant to be public; the secret one is not.
@@ -48,7 +48,7 @@ The repository is public, but it only contains the study, the ImageNet sample im
 ## 4. Test before sharing
 
 1. Open `https://<you>.github.io/perception-study/?test` and complete the study. `?test` marks the run as a test, so the dashboard leaves it out by default.
-2. In Supabase, open **Table Editor → trials**: 26 new rows should be there.
+2. In Supabase, open **Table Editor → trials**: 42 new rows should be there.
 3. Export the table as CSV and drop it onto `https://<you>.github.io/perception-study/results.html`.
 
 If saving ever fails (no internet, project paused), the participant is shown a backup code to send you. Paste it into the dashboard under **Paste backup codes**.
@@ -63,19 +63,21 @@ If saving ever fails (no internet, project paused), the participant is shown a b
 
 ## Design
 
-- **Conditions:** Grad-CAM, DINO, SmoothGrad, Saliency (your 70%-hidden images) and **Random**: 70% hidden by a smooth random field (blob sizes similar to Grad-CAM, positions random, fixed per photo). All in the same white-fill style. The random masks were made from the original ImageNet photos, which match your images exactly.
-- **Latin square:** test photo *j* (0–3) of category *c* (0–4) is shown under condition (*j* + *c* + group) mod 5. Each person sees every photo once and 4 photos per condition; across the 5 groups every photo appears under every condition.
-- **Test photos (4 per category):** cats: tabby, tiger cat, Persian, Siamese · dogs: Labrador, beagle, golden retriever, German shepherd · birds: goldfinch, robin, toucan, bee-eater · cars: sports car, cab, minivan, limousine · boats: canoe, speedboat, catamaran, lifeboat.
-- **Attention checks (unmasked):** Egyptian cat, Pembroke corgi, lorikeet, container ship. **Practice:** bald eagle (Grad-CAM), racer (SmoothGrad), with feedback.
+- **Version 2.0** (December 2026). The dashboard leaves out runs from version 1, which used other photos and answers.
+- **Conditions:** DINO, Grad-CAM, U2-Net, XRAI, Guided Backprop and **Random**, all with 95% of the pixels replaced by grey. The images are unchanged copies of the `p095` pilot stimuli.
+- **Test photos:** 36, 6 in each of 6 categories: bird, boat, car, dog, insect, monkey / ape. The full list is in `stimuli.js`.
+- **Assignment:** every person sees all 36 photos once, in random order. Within each category the 6 methods are shuffled over the 6 photos, separately for each person. So every photo is equally likely to appear under any method, and each person gets 6 photos per method, one from each category. With 40 participants, each photo × method pair gets about 7 answers and each method 240.
+- **Answers:** one of the six categories. There is no "Can't tell".
+- **Attention checks (unmasked):** keeshond, white stork, capuchin, monarch butterfly. **Practice:** minivan and speedboat at 80% hidden, with feedback. The instruction example (lorikeet) was masked by hand and is not in any trial.
 - **Trial:** 500 ms fixation, 2 s photo, answer with keys 1–6 or a click, at any time after the photo appears. Images are shown at 448 px (2×) on most laptops, otherwise 336 px. The size is recorded.
 - **Exclusions (dashboard, adjustable in config.js):** under 75% attention checks correct; over 20% of answers under 200 ms; 10 or more identical answers in a row; test runs.
 
 ## Comparing with the model
 
-Run ResNet-50 on each image in `stim/<photo>/<condition>.png` and save a CSV with columns `photo_id, condition, model_correct` (1 if the model's top class falls in the photo's category), and optionally `model_confidence`. Drop it onto the dashboard. It then shows model vs human accuracy per condition, agreement per stimulus (Cohen's κ), and whether people and the model rank the methods the same way (Spearman ρ). The exported CSV includes the model columns.
+Run the model on each image in `stim95/<photo>/<condition>.png` and save a CSV with columns `photo_id, condition, model_correct` (1 if the model's top class falls in the photo's category), and optionally `model_confidence`. Drop it onto the dashboard. It then shows model vs human accuracy per condition, agreement per stimulus (Cohen's κ), and whether people and the model rank the methods the same way (Spearman ρ). The exported CSV includes the model columns.
 
 ## Other databases
 
 Change `STORAGE` in `config.js`:
-- **OSF via DataPipe:** `'datapipe'`. Create an experiment at pipe.jspsych.org linked to an OSF project, turn on data collection and condition assignment (5 conditions), and paste its ID into `DATAPIPE_ID`. The dashboard reads the ZIP you download from OSF.
+- **OSF via DataPipe:** `'datapipe'`. Create an experiment at pipe.jspsych.org linked to an OSF project, turn on data collection, and paste its ID into `DATAPIPE_ID`. The dashboard reads the ZIP you download from OSF.
 - **Google Sheet:** `'sheets'`. Follow the steps at the top of `apps-script.gs` and paste the web-app URL into `SHEETS_URL`.

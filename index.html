@@ -7,7 +7,7 @@
 <title>Visual Recognition Study</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2.0">
 </head>
 <body>
 <div class="top" id="topbar"><span><b data-cfg="INSTITUTION_OR">Research study</b> · <span data-cfg="STUDY_TITLE"></span></span><span>Study <span data-cfg="STUDY_CODE"></span></span></div>
@@ -19,7 +19,7 @@
       <h1><span data-cfg="STUDY_TITLE" style="color:inherit"></span>. <span>Help us understand how people recognise partly hidden photos.</span></h1>
       <div class="cards c3">
         <div class="card"><div class="big"><span data-cfg="ESTIMATED_MINUTES"></span> min</div><p>One short session, start to finish.</p></div>
-        <div class="card"><div class="big">26 photos</div><p>Each shown for 2 seconds. You say what it shows.</p></div>
+        <div class="card"><div class="big">42 photos</div><p>Each shown for 2 seconds. You say what it shows.</p></div>
         <div class="card"><div class="big">Anonymous</div><p>No name or email. Answers are stored under a random code.</p></div>
       </div>
       <h2>Before you begin. <span>You'll need:</span></h2>
@@ -50,7 +50,7 @@
         <h4>Purpose of the study</h4>
         <p>This study looks at how well people recognise objects in photos when large parts of each photo are hidden. Your answers will be compared with how computer vision models behave on the same images.</p>
         <h4>What you will do</h4>
-        <p>You will see 26 photos, one at a time, each for 2 seconds. For each photo you choose what it shows: cat, dog, bird, car, boat, or "Can't tell". At the end there are a few short questions. It takes about <span data-cfg="ESTIMATED_MINUTES"></span> minutes.</p>
+        <p>You will see 42 photos (2 for practice), one at a time, each for 2 seconds. For each photo you choose what it shows: bird, boat, car, dog, insect, or monkey / ape. At the end there are a few short questions. It takes about <span data-cfg="ESTIMATED_MINUTES"></span> minutes.</p>
         <h4>Risks and benefits</h4>
         <p>There are no known risks beyond those of everyday computer use. There is no direct benefit to you. If you were recruited through Prolific, you will be paid the amount shown there.</p>
         <h4>Voluntary participation</h4>
@@ -115,30 +115,32 @@
         <div class="card"><div class="big">1–6</div><h3>Choose</h3><p>Press a number key or click your answer.</p></div>
         <div class="card"><div class="big">→</div><h3>Next photo</h3><p>The next one starts automatically.</p></div>
       </div>
-      <h2>Parts of each photo are hidden. <span>Two examples.</span></h2>
-      <p class="muted">In every photo most of the image has been removed. Sometimes what's left is one area; sometimes it's scattered dots. Both examples below show a car.</p>
+      <h2>Most of each photo is hidden. <span>An example.</span></h2>
+      <p class="muted">In almost every photo, 95% of the image is covered in grey. Sometimes what's left is one or more areas; sometimes it's outlines or scattered dots. Here is the same photo of a bird, whole and then hidden in two ways.</p>
       <div class="ex">
-        <figure><img id="ex1" alt="Example: a car with most of the photo hidden, one area left"><figcaption>One area visible. Answer: <b>Car</b> (<kbd>4</kbd>)</figcaption></figure>
-        <figure><img id="ex2" alt="Example: a car with most of the photo hidden, scattered dots left"><figcaption>Scattered dots visible. Answer: <b>Car</b> (<kbd>4</kbd>)</figcaption></figure>
+        <figure><img id="ex1" alt="Example: a whole photo of a bird"><figcaption>The whole photo. Answer: <b>Bird</b> (<kbd>1</kbd>)</figcaption></figure>
+        <figure><img id="ex2" alt="Example: the same bird with only part of its head visible"><figcaption>One area visible</figcaption></figure>
+        <figure><img id="ex3" alt="Example: the same bird with only scattered dots visible"><figcaption>Scattered dots visible</figcaption></figure>
       </div>
       <h2>Your answers. <span>Six options, every time.</span></h2>
       <div class="answers" id="keymap" aria-hidden="true"></div>
-      <p style="margin-top:18px">Answer as <b>quickly and accurately</b> as you can. You can answer while the photo is showing or after it disappears. If you have a reasonable guess, choose it; use <b>Can't tell</b> only when you have no idea.</p>
+      <p style="margin-top:18px">Answer as <b>quickly and accurately</b> as you can. You can answer while the photo is showing or after it disappears. Many photos are very hard, and that's expected. <b>Always choose one</b>: if you're not sure, make your best guess.</p>
+      <p><b>Car</b> includes vans, jeeps and taxis. <b>Boat</b> includes ships. <b>Insect</b> includes butterflies and beetles.</p>
       <div class="actions"><button class="btn" id="goPractice">Start 2 practice photos</button><span class="small muted">or press <kbd>Space</kbd></span></div>
     </div>
     <aside class="help">
       <details class="tip"><summary><span>Why are parts hidden?<small>What we're measuring.</small></span></summary><div>Different methods decide which parts of a photo to keep. We want to know how recognisable each version is to people.</div></details>
-      <details class="tip"><summary><span>What if I'm not sure?<small>Go with your best guess.</small></span></summary><div>A best guess is more useful to us than "Can't tell". Use "Can't tell" only when you truly have no idea.</div></details>
+      <details class="tip"><summary><span>What if I'm not sure?<small>Go with your best guess.</small></span></summary><div>Choose the option that seems most likely, even if it feels like a pure guess. Nobody gets them all right.</div></details>
     </aside>
   </div>
 </section>
 
 <!-- 5 Between blocks -->
 <section id="s-ready" class="wrap" hidden>
-  <h1>Practice complete. <span>Now the main part: 24 photos.</span></h1>
+  <h1>Practice complete. <span>Now the main part: 40 photos.</span></h1>
   <div class="cards c3" style="max-width:860px">
-    <div class="card"><div class="big">24</div><p>photos, no feedback from now on</p></div>
-    <div class="card"><div class="big">~2 min</div><p>keep going without breaks</p></div>
+    <div class="card"><div class="big">40</div><p>photos, more hidden than in practice, no feedback</p></div>
+    <div class="card"><div class="big">~3 min</div><p>keep going without breaks</p></div>
     <div class="card"><div class="big">1–6</div><p>keep your fingers near the number keys</p></div>
   </div>
   <div class="actions"><button class="btn" id="goMain">Start</button><span class="small muted">or press <kbd>Space</kbd></span></div>
@@ -200,9 +202,9 @@
 
 <footer><span data-cfg="STUDY_TITLE"></span><span>Study <span data-cfg="STUDY_CODE"></span> · v<span data-cfg="VERSION"></span></span><span>Ethics: <span data-cfg="ETHICS_OR"></span></span><span data-cfg="CONTACT_SHORT"></span></footer>
 
-<script src="config.js"></script>
-<script src="stimuli.js"></script>
-<script src="common.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=2.0"></script>
+<script src="stimuli.js?v=2.0"></script>
+<script src="common.js?v=2.0"></script>
+<script src="app.js?v=2.0"></script>
 </body>
 </html>

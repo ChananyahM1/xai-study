@@ -27,7 +27,7 @@ const R = {
   study_code: C.STUDY_CODE, version: C.VERSION, run_id: rid(),
   test_run: qs.has('test') || location.hash === '#test',
   prolific_pid: qs.get('PROLIFIC_PID') || '', study_id: qs.get('STUDY_ID') || '', session_id: qs.get('SESSION_ID') || '',
-  group: randInt(X.CONDS.length), group_source: 'random', started_at: null, finished_at: null,
+  group_source: 'random', started_at: null, finished_at: null,
   device: { window_w: innerWidth, window_h: innerHeight, screen_w: screen.width, screen_h: screen.height, dpr: Math.round(devicePixelRatio * 100) / 100, ua: navigator.userAgent.slice(0, 200) },
   hidden: 0, display_px: 0, trials: [], answers: {}
 };
@@ -66,37 +66,27 @@ document.querySelectorAll('label.opt').forEach(bindOpt);
 
 /* ---------- preload ---------- */
 const imgs = {};
-const testList = S.test.map(p => ({ p, files: X.CONDS.map(c => `stim/${p.id}/${c}.png`) }));
-const allFiles = [...S.practice.map(p => `stim/practice/${p.id}.png`), ...S.attention.map(p => `stim/attention/${p.id}.png`), ...S.examples.map(p => `stim/practice/example_${p.id}.png`)];
-const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { imgs[src] = im; res(); }); im.onerror = () => rej(src); im.src = src; });
-// Load what everyone needs first, then only this person's 20 test images once their group is known.
+const assigned = X.assignConditions(S.test, shuffle);   // photo id -> method, for this person
+const testSrc = p => `stim95/${p.id}/${assigned[p.id]}.png`;
+const EXAMPLES = ['full', 'area', 'dots'].map(n => `stim95/practice/example_${n}.png`);
+const allFiles = [...S.practice.map(p => `stim95/practice/${p.id}.png`), ...S.attention.map(p => `stim95/attention/${p.id}.png`), ...EXAMPLES];
+const loadOnce = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { imgs[src] = im; res(); }); im.onerror = () => rej(src); im.src = src; });
+const loadImg = async src => { for (const delay of [500, 2000]) { try { return await loadOnce(src); } catch (e) { await wait(delay); } } return loadOnce(src); };
+// Load what everyone needs first, then this person's 36 test images after the setup check.
 const baseLoaded = Promise.all(allFiles.map(loadImg));
-baseLoaded.then(() => { $('ex1').src = `stim/practice/example_${S.examples[0].id}.png`; $('ex2').src = `stim/practice/example_${S.examples[1].id}.png`; $('loadMsg').textContent = ''; })
+baseLoaded.then(() => { EXAMPLES.forEach((src, i) => { $('ex' + (i + 1)).src = src; }); $('loadMsg').textContent = ''; })
   .catch(src => { $('loadMsg').textContent = 'An image failed to load (' + src + '). Please reload the page.'; $('goConsent').disabled = true; });
 
-/* ---------- condition assignment (balanced rotation through the database when available) ---------- */
+/* ---------- database access ---------- */
 const sbHeaders = () => { const h = { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }; if (!/^sb_/.test(C.SUPABASE_KEY)) h.Authorization = 'Bearer ' + C.SUPABASE_KEY; return h; };
 const sbBase = () => C.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/';
-async function assignGroup() {
-  if (!C.BALANCED_GROUPS || !storageOn || !['supabase', 'datapipe'].includes(C.STORAGE)) return;
-  try {
-    const req = C.STORAGE === 'supabase'
-      ? fetch(sbBase() + 'rpc/next_group', { method: 'POST', headers: sbHeaders(), body: '{}' })
-      : fetch('https://pipe.jspsych.org/api/condition/', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: '*/*' }, body: JSON.stringify({ experimentID: C.DATAPIPE_ID }) });
-    const r = await Promise.race([req, wait(4000).then(() => null)]);
-    if (!r || !r.ok) return;
-    const t = await r.text(), m = /-?\d+/.exec(t);
-    if (m) { R.group = ((+m[0] % X.CONDS.length) + X.CONDS.length) % X.CONDS.length; R.group_source = C.STORAGE; }
-  } catch (e) {}
-}
 
 /* ---------- flow ---------- */
 $('goConsent').addEventListener('click', () => { phase = 'consent'; show('s-consent'); });
 const consentOK = () => $('cAge').checked && $('cRead').checked && $('cAgree').checked;
 ['cAge', 'cRead', 'cAgree'].forEach(id => $(id).addEventListener('change', () => { $('goSetup').disabled = !consentOK(); }));
 $('decline').addEventListener('click', () => { $('declineProlific').hidden = !fromProlific; phase = 'declined'; show('s-declined'); });
-let groupP = null;
-$('goSetup').addEventListener('click', () => { R.started_at = new Date().toISOString(); groupP = assignGroup(); phase = 'setup'; show('s-setup'); checkScreen(); });
+$('goSetup').addEventListener('click', () => { R.started_at = new Date().toISOString(); phase = 'setup'; show('s-setup'); checkScreen(); });
 
 let keyOK = false;
 function checkScreen() {
@@ -112,23 +102,23 @@ addEventListener('resize', () => { if (phase === 'setup') { checkScreen(); setup
 const setupReady = () => { $('goInstr').disabled = !(checkScreen() && keyOK && $('cQuiet').checked); };
 onKey5 = () => { if (phase !== 'setup') return; keyOK = true; $('keyState').textContent = '✓ Keyboard works'; $('keyState').className = 'state ok'; setupReady(); };
 $('cQuiet').addEventListener('change', setupReady);
-$('goInstr').addEventListener('click', async () => {
-  onKey5 = null; await groupP;
+$('goInstr').addEventListener('click', () => {
+  onKey5 = null;
   R.display_px = innerHeight >= 800 && innerWidth >= 720 ? 448 : 336;   // 2x or 1.5x the 224-px images, fixed per person
   const st = $('stage'); st.style.width = st.style.height = R.display_px + 'px'; st.classList.toggle('px', R.display_px === 448);
-  Promise.all(testList.map(t => loadImg(`stim/${t.p.id}/${X.condFor(t.p, R.group)}.png`))).catch(() => {});
+  Promise.all(S.test.map(p => loadImg(testSrc(p)))).catch(() => {});
   phase = 'instr'; show('s-instr');
 });
 $('goPractice').addEventListener('click', () => runBlock('practice'));
 $('goMain').addEventListener('click', () => runBlock('main'));
 
 function trialList(kind) {
-  if (kind === 'practice') return S.practice.map(p => ({ block: 'practice', photo_id: p.id, wnid: p.wnid, class_name: p.cls, category: p.cat, condition: p.cond, image_file: `stim/practice/${p.id}.png` }));
+  if (kind === 'practice') return S.practice.map(p => ({ block: 'practice', photo_id: p.id, wnid: p.wnid, class_name: p.cls, category: p.cat, condition: p.cond, image_file: `stim95/practice/${p.id}.png` }));
   let list;
   do {
     list = shuffle([
-      ...S.test.map(p => { const c = X.condFor(p, R.group); return { block: 'test', photo_id: p.id, wnid: p.wnid, class_name: p.cls, category: p.cat, condition: c, image_file: `stim/${p.id}/${c}.png` }; }),
-      ...S.attention.map(p => ({ block: 'attention', photo_id: p.id, wnid: p.wnid, class_name: p.cls, category: p.cat, condition: 'none', image_file: `stim/attention/${p.id}.png` }))
+      ...S.test.map(p => { return { block: 'test', photo_id: p.id, wnid: p.wnid, class_name: p.cls, category: p.cat, condition: assigned[p.id], image_file: testSrc(p) }; }),
+      ...S.attention.map(p => ({ block: 'attention', photo_id: p.id, wnid: p.wnid, class_name: p.cls, category: p.cat, condition: 'none', image_file: `stim95/attention/${p.id}.png` }))
     ]);
   } while (list[0].block === 'attention' || list.some((t, i) => i && t.block === 'attention' && list[i - 1].block === 'attention'));
   return list;
@@ -142,7 +132,7 @@ async function runBlock(kind) {
     $('progT').textContent = (kind === 'practice' ? 'Practice ' : 'Photo ') + (i + 1) + ' of ' + list.length;
     $('barI').style.width = (100 * i / list.length) + '%';
     const t = list[i], r = await trial(t);
-    R.trials.push({ ...t, response: r.response, correct: r.response < 5 && X.CATS[r.response] === t.category ? 1 : 0, rt_ms: r.rt, visible: r.vis, display_ms: r.dur, input: r.input });
+    R.trials.push({ ...t, response: r.response, correct: X.CATS[r.response] === t.category ? 1 : 0, rt_ms: r.rt, visible: r.vis, display_ms: r.dur, input: r.input });
     if (kind === 'practice') await feedback(t, r.response);
     else if (r.rt < C.MIN_RT) await tooFast();
     await wait(C.ITI_MS);
@@ -171,10 +161,9 @@ async function trial(t) {
 
 function feedback(t, resp) {
   phase = 'fb';
-  const name = t.category, ok = resp < 5 && X.CATS[resp] === t.category;
-  $('fbT').innerHTML = ok ? `<span class="good">Correct.</span> It's a ${name}.`
-    : resp === 5 ? `It was a <b>${name}</b>. When you have any idea, a best guess is better than "Can't tell".`
-    : `<span class="warn">Not quite.</span> It was a <b>${name}</b> (key ${X.CATS.indexOf(name) + 1}).`;
+  const name = t.category, a = (/^[aeiou]/.test(name) ? 'an ' : 'a '), ok = X.CATS[resp] === t.category;
+  $('fbT').innerHTML = ok ? `<span class="good">Correct.</span> It's ${a}${name}.`
+    : `<span class="warn">Not quite.</span> It was ${a}<b>${name}</b> (key ${X.CATS.indexOf(name) + 1}).`;
   $('fbGo').hidden = false; $('fb').hidden = false;
   return new Promise(res => { $('fbGo').onclick = () => { $('fbGo').onclick = null; $('fb').hidden = true; res(); }; });
 }
@@ -255,5 +244,5 @@ $('copyCode').addEventListener('click', async () => {
 });
 
 if (!storageOn) console.info('[study] No storage configured: participants will be shown a backup code. Set STORAGE and its ID in config.js.');
-window.__study = { R, C, trialList };
+window.__study = { R, C, trialList, assigned };
 }

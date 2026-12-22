@@ -5,12 +5,12 @@ window.STUDY_CONFIG = {
   // ---- What participants see -------------------------------------------------
   STUDY_TITLE: 'Visual Recognition Study',
   STUDY_CODE: 'XAI-HUM-01',           // printed on every screen and in the data
-  VERSION: '1.0',
+  VERSION: '2.0',
   INSTITUTION: '',                    // e.g. 'Your University, Department of Computer Science'
   RESEARCHERS: '',                    // e.g. 'Prof. Name Surname (PI), Your Name'
   CONTACT_EMAIL: '',                  // shown in the consent form and footer
   ETHICS_REF: '',                     // approval number; shown as "pending" while empty
-  ESTIMATED_MINUTES: 4,
+  ESTIMATED_MINUTES: 5,
 
   // ---- Where the data goes ---------------------------------------------------
   // 'supabase'  -> a Supabase table (current choice). Run supabase.sql once, then fill in the two values below.
@@ -21,7 +21,6 @@ window.STUDY_CONFIG = {
   SUPABASE_URL: 'https://jxlitlspwsshilqktegh.supabase.co',                   // Project URL, e.g. 'https://abcdefgh.supabase.co'
   SUPABASE_KEY: 'sb_publishable_Bii_OR12mH1YBEbpJZiarQ_TJ6SsG3W',                   // Publishable key ('sb_publishable_...') or the legacy anon key. Never the secret key.
   SUPABASE_TABLE: 'trials',
-  BALANCED_GROUPS: true,              // assign the 5 Latin-square groups in rotation (needs the next_group function from supabase.sql)
   DATAPIPE_ID: '',
   SHEETS_URL: '',
 

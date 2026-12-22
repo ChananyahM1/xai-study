@@ -1,13 +1,17 @@
 // Shared by the study (index.html) and the researcher dashboard (results.html).
 window.XS = (() => {
-  const CATS = ['cat', 'dog', 'bird', 'car', 'boat'];
-  const LABELS = ['Cat', 'Dog', 'Bird', 'Car', 'Boat', "Can't tell"];
-  const CONDS = ['gradcam', 'dino', 'smoothgrad', 'saliency', 'random'];
-  const COND_NAMES = { gradcam: 'Grad-CAM', dino: 'DINO', smoothgrad: 'SmoothGrad', saliency: 'Saliency', random: 'Random (control)', none: 'Unmasked' };
+  const CATS = ['bird', 'boat', 'car', 'dog', 'insect', 'monkey'];
+  const LABELS = ['Bird', 'Boat', 'Car', 'Dog', 'Insect', 'Monkey / ape'];
+  const CONDS = ['dino', 'gradcam', 'u2net', 'xrai', 'guidedbp', 'random'];
+  const COND_NAMES = { dino: 'DINO', gradcam: 'Grad-CAM', u2net: 'U2-Net', xrai: 'XRAI', guidedbp: 'Guided Backprop', random: 'Random (control)', none: 'Unmasked' };
 
-  // Latin square: test photo j (0-3) of category c (0-4) is shown under condition (j + c + group) mod 5.
-  // Across the 5 groups every photo appears under every condition; each person gets 4 photos per condition.
-  const condFor = (photo, group) => CONDS[(photo.j + CATS.indexOf(photo.cat) + group) % CONDS.length];
+  // Random assignment: within each category the 6 methods are shuffled over the 6 photos, separately for every person.
+  // Each photo is equally likely to appear under any method, and each person gets every method once per category (6 photos per method).
+  function assignConditions(photos, shuffle) {
+    const out = {};
+    for (const cat of CATS) { const conds = shuffle([...CONDS]); photos.filter(p => p.cat === cat).forEach((p, i) => { out[p.id] = conds[i % conds.length]; }); }
+    return out;
+  }
 
   const COLUMNS = ['study_code', 'version', 'run_id', 'test_run', 'prolific_pid', 'study_id', 'session_id', 'latin_group', 'group_source',
     'started_at', 'finished_at', 'trial_index', 'block', 'photo_id', 'wnid', 'class_name', 'category', 'condition', 'image_file',
@@ -31,10 +35,10 @@ window.XS = (() => {
     const s = summarise(run, cfg), fb = run.answers || {}, d = run.device || {};
     return run.trials.map((t, i) => ({
       study_code: run.study_code, version: run.version, run_id: run.run_id, test_run: run.test_run ? 1 : 0,
-      prolific_pid: run.prolific_pid, study_id: run.study_id, session_id: run.session_id, latin_group: run.group + 1, group_source: run.group_source,
+      prolific_pid: run.prolific_pid, study_id: run.study_id, session_id: run.session_id, latin_group: '', group_source: run.group_source,
       started_at: run.started_at, finished_at: run.finished_at, trial_index: i + 1, block: t.block, photo_id: t.photo_id, wnid: t.wnid,
       class_name: t.class_name, category: t.category, condition: t.condition, image_file: t.image_file,
-      response: LABELS[t.response], response_label: t.response === 5 ? 'cant_tell' : CATS[t.response], correct: t.correct,
+      response: LABELS[t.response], response_label: CATS[t.response], correct: t.correct,
       rt_ms: t.rt_ms, visible_at_response: t.visible, display_ms: t.display_ms, input: t.input, too_fast: t.rt_ms < cfg.MIN_RT ? 1 : 0,
       ...s, difficulty: fb.difficulty, two_sec_enough: fb.enough, age_range: fb.age, vision: fb.vision, comment: fb.comment,
       hidden_tab_events: run.hidden, display_px: run.display_px, window_w: d.window_w, window_h: d.window_h,
@@ -83,5 +87,5 @@ window.XS = (() => {
   }
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  return { CATS, LABELS, CONDS, COND_NAMES, condFor, COLUMNS, summarise, rowsFromRun, toCSV, parseCSV, encodeRun, decodeRun, findCodes, esc };
+  return { CATS, LABELS, CONDS, COND_NAMES, assignConditions, COLUMNS, summarise, rowsFromRun, toCSV, parseCSV, encodeRun, decodeRun, findCodes, esc };
 })();

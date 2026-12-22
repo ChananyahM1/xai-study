@@ -6,15 +6,16 @@ const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) =>
 const pct = (k, n) => n ? 100 * k / n : NaN;
 const fP = v => isNaN(v) ? '–' : Math.round(v) + '%';
 const fMs = v => isNaN(v) ? '–' : Math.round(v).toLocaleString('en-US') + ' ms';
-const NUM = ['correct', 'rt_ms', 'visible_at_response', 'display_ms', 'test_run', 'trial_index', 'latin_group', 'difficulty'];
+const NUM = ['correct', 'rt_ms', 'visible_at_response', 'display_ms', 'test_run', 'trial_index', 'difficulty'];
 
 const runs = new Map();            // run_id -> rows
 let model = null;                  // 'photo|cond' -> {correct, conf}
 let incTest = false;
+let oldRuns = new Set();           // runs from earlier versions of the study (different photos and answers), left out
 
 function addRows(rows, src) {
   const by = {};
-  for (const r of rows) { if (!r.run_id) continue; NUM.forEach(k => { if (r[k] !== '' && r[k] != null) r[k] = +r[k]; }); (by[r.run_id] ||= []).push(r); }
+  for (const r of rows) { if (!r.run_id) continue; if (r.version !== C.VERSION) { oldRuns.add(r.run_id); continue; } NUM.forEach(k => { if (r[k] !== '' && r[k] != null) r[k] = +r[k]; }); (by[r.run_id] ||= []).push(r); }
   let added = 0;
   for (const [id, rs] of Object.entries(by)) { if (!runs.has(id)) added++; runs.set(id, rs.sort((a, b) => a.trial_index - b.trial_index)); }
   return added;
@@ -32,7 +33,7 @@ async function readFiles(list) {
   status(`Read ${files} file${files === 1 ? '' : 's'}: ${added} new participant${added === 1 ? '' : 's'}` + (bad ? `, ${bad} unreadable` : '') + '.');
   render();
 }
-function status(t) { $('loadMsg').textContent = t + ` ${runs.size} participant${runs.size === 1 ? '' : 's'} loaded in total.`; }
+function status(t) { $('loadMsg').textContent = t + ` ${runs.size} participant${runs.size === 1 ? '' : 's'} loaded in total.` + (oldRuns.size ? ` ${oldRuns.size} from an earlier version of the study left out.` : ''); }
 
 function wireDrop(el, input, fn) {
   input.addEventListener('change', () => fn([...input.files]));
@@ -46,7 +47,7 @@ wireDrop($('dropModel'), $('mfile'), async list => {
   const byCls = Object.fromEntries(window.STIMULI.test.flatMap(p => [[p.wnid, p.id], [p.cls.toLowerCase(), p.id], [p.id, p.id]]));
   for (const r of rows) {
     const pid = byCls[(r.photo_id || r.wnid || r.class_name || '').toLowerCase()] || byCls[r.wnid] || r.photo_id;
-    const cond = (r.condition || '').toLowerCase().replace(/[^a-z]/g, '').replace('gradcom', 'gradcam');
+    const cond = (r.condition || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^gradcam.*/, 'gradcam').replace(/^dino.*/, 'dino').replace(/^xrai.*/, 'xrai').replace(/^(gbp|guidedb.*)$/, 'guidedbp').replace(/^random.*/, 'random');
     const ok = r.model_correct ?? r.correct;
     if (pid && cond && ok !== undefined && ok !== '') model[pid + '|' + cond] = { correct: +ok, conf: r.model_confidence !== undefined && r.model_confidence !== '' ? +r.model_confidence : NaN };
   }
@@ -99,11 +100,11 @@ function render() {
   // by condition
   const condAcc = {};
   const randRows = T.filter(r => r.condition === 'random'), randAcc = pct(randRows.filter(r => r.correct === 1).length, randRows.length);
-  $('tCond').innerHTML = `<thead><tr><th>Condition</th><th class="n">Answers</th><th>Accuracy</th><th class="n">vs random</th><th class="n">Can't tell</th><th class="n">Wrong category</th><th class="n">Median RT</th></tr></thead><tbody>` +
+  $('tCond').innerHTML = `<thead><tr><th>Condition</th><th class="n">Answers</th><th>Accuracy</th><th class="n">vs random</th><th class="n">Median RT</th></tr></thead><tbody>` +
     X.CONDS.map(c => {
-      const t = T.filter(r => r.condition === c), n = t.length, k = t.filter(r => r.correct === 1).length, ct = t.filter(r => r.response_label === 'cant_tell').length, a = pct(k, n);
+      const t = T.filter(r => r.condition === c), n = t.length, k = t.filter(r => r.correct === 1).length, a = pct(k, n);
       condAcc[c] = a; const d = c === 'random' || isNaN(a) || isNaN(randAcc) ? '' : (a - randAcc >= 0 ? '+' : '') + Math.round(a - randAcc);
-      return `<tr class="${c === 'random' ? 'ctl' : ''}"><td>${esc(X.COND_NAMES[c])}</td><td class="n">${n}</td><td>${meter(a)}</td><td class="n">${d}</td><td class="n">${fP(pct(ct, n))}</td><td class="n">${fP(pct(n - k - ct, n))}</td><td class="n">${fMs(median(t.map(r => r.rt_ms)))}</td></tr>`;
+      return `<tr class="${c === 'random' ? 'ctl' : ''}"><td>${esc(X.COND_NAMES[c])}</td><td class="n">${n}</td><td>${meter(a)}</td><td class="n">${d}</td><td class="n">${fMs(median(t.map(r => r.rt_ms)))}</td></tr>`;
     }).join('') + '</tbody>';
 
   // category x condition, photo x condition
@@ -146,9 +147,9 @@ function render() {
   // participants
   $('pSub').textContent = `${P.length} loaded.`;
   const offs = store.get('xs-off', {});
-  $('tPpl').innerHTML = `<thead><tr><th>Reference</th><th>Started</th><th class="n">Group</th><th class="n">Attention</th><th class="n">Test acc.</th><th class="n">Median RT</th><th class="n">Too fast</th><th class="n">Max same</th><th class="n">Minutes</th><th>Status</th><th></th></tr></thead><tbody>` +
+  $('tPpl').innerHTML = `<thead><tr><th>Reference</th><th>Started</th><th class="n">Attention</th><th class="n">Test acc.</th><th class="n">Median RT</th><th class="n">Too fast</th><th class="n">Max same</th><th class="n">Minutes</th><th>Status</th><th></th></tr></thead><tbody>` +
     P.map(p => { const mins = p.r0.finished_at && p.r0.started_at ? ((Date.parse(p.r0.finished_at) - Date.parse(p.r0.started_at)) / 60000).toFixed(1) : '–';
-      return `<tr><td>${esc(p.id)}${p.r0.test_run === 1 ? ' <span class="tag">test</span>' : ''}${p.r0.prolific_pid ? ' <span class="tag">Prolific</span>' : ''}</td><td class="nw">${esc(String(p.r0.started_at).slice(0, 16).replace("T", " "))}</td><td class="n">${esc(p.r0.latin_group)}</td>
+      return `<tr><td>${esc(p.id)}${p.r0.test_run === 1 ? ' <span class="tag">test</span>' : ''}${p.r0.prolific_pid ? ' <span class="tag">Prolific</span>' : ''}</td><td class="nw">${esc(String(p.r0.started_at).slice(0, 16).replace("T", " "))}</td>
       <td class="n">${Math.round(p.attn * p.atN)}/${p.atN}</td><td class="n">${fP(pct(p.te.filter(r => r.correct === 1).length, p.te.length))}</td><td class="n">${fMs(median(p.te.map(r => r.rt_ms)))}</td>
       <td class="n">${fP(100 * p.fast)}</td><td class="n">${p.streak}</td><td class="n">${mins}</td><td>${p.inc ? '<span class="tag ok">included</span>' : `<span class="tag x">${esc(p.why)}</span>`}</td>
       <td><button class="smallbtn" data-off="${esc(p.id)}">${offs[p.id] ? 'Restore' : 'Remove'}</button></td></tr>`; }).join('') + '</tbody>';

@@ -7,7 +7,7 @@
 <title>Study Results Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2.0">
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin-bottom:8px}
 .kpis .card b{display:block;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -20,7 +20,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .meter{display:grid;grid-template-columns:minmax(80px,1fr) 3.4em;gap:10px;align-items:center;min-width:180px}
 .meter s{position:relative;display:block;height:10px;border-radius:5px;background:#e8e8ed;text-decoration:none}
 .meter s i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--blue)}
-.meter s::after{content:"";position:absolute;left:20%;top:-4px;bottom:-4px;border-left:1.5px dashed var(--soft)}
+.meter s::after{content:"";position:absolute;left:16.67%;top:-4px;bottom:-4px;border-left:1.5px dashed var(--soft)}
 .meter b{text-align:right;font-variant-numeric:tabular-nums}
 tr.ctl td{color:var(--grey)}
 .heat td.n small{display:block;font-size:12px;color:var(--grey)}
@@ -53,7 +53,7 @@ tr.ctl td{color:var(--grey)}
 
     <h2>Accuracy by condition. <span>Test photos, included participants.</span></h2>
     <div class="scroll"><table id="tCond"></table></div>
-    <p class="note">Dashed line: chance (20%, five categories). "vs random" is the difference from the random-mask control in percentage points.</p>
+    <p class="note">Dashed line: chance (17%, six categories). "vs random" is the difference from the random-mask control in percentage points.</p>
 
     <div id="modelBlock" hidden>
       <h2>Humans vs the model. <span>Same masked images.</span></h2>
@@ -80,9 +80,9 @@ tr.ctl td{color:var(--grey)}
 </div>
 <footer><span>Data stays in this browser; nothing on this page is uploaded.</span></footer>
 <script src="lib/jszip.min.js"></script>
-<script src="config.js"></script>
-<script src="stimuli.js"></script>
-<script src="common.js"></script>
-<script src="results.js"></script>
+<script src="config.js?v=2.0"></script>
+<script src="stimuli.js?v=2.0"></script>
+<script src="common.js?v=2.0"></script>
+<script src="results.js?v=2.0"></script>
 </body>
 </html>
