@@ -7,7 +7,7 @@
 <title>Study Results Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2.0">
+<link rel="stylesheet" href="style.css?v=2.1">
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin-bottom:8px}
 .kpis .card b{display:block;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -36,15 +36,18 @@ tr.ctl td{color:var(--grey)}
 <body>
 <div class="top"><span><b>Researcher dashboard</b> · <span id="tTitle"></span></span><span>Study <span id="tCode"></span></span></div>
 <div class="wrap">
-  <h1>Results. <span id="headline">Load your data to begin.</span></h1>
+  <h1>Results. <span id="headline">No answers loaded yet.</span></h1>
 
+  <div class="actions" style="margin:0 0 18px"><button class="btn" id="refresh" hidden>Refresh</button><span id="liveMsg" class="muted" role="status"></span></div>
+  <details class="tip" id="manual"><summary><span>Add data by hand<small>CSV files, or codes from participants whose answers couldn't be sent.</small></span></summary><div>
   <div class="cards c2">
     <div class="drop" id="drop"><label for="files" style="cursor:pointer"><span class="t" style="color:var(--ink);font-weight:600">Add data files</span><br>Drop CSV files or a ZIP from OSF here, or click to choose.</label><input type="file" id="files" multiple accept=".csv,.zip,text/csv,application/zip"></div>
     <div class="drop" id="dropModel"><label for="mfile" style="cursor:pointer"><span class="t" style="color:var(--ink);font-weight:600">Add model verdicts (optional)</span><br>CSV with photo_id, condition, model_correct.</label><input type="file" id="mfile" accept=".csv,text/csv"></div>
   </div>
-  <details class="tip" style="margin-top:14px"><summary><span>Paste backup codes<small>From participants whose answers couldn't be sent automatically.</small></span></summary>
+  <details class="tip" style="margin-top:14px;padding:12px 0"><summary><span>Paste backup codes<small>From participants whose answers couldn't be sent automatically.</small></span></summary>
     <div><textarea id="codes" class="code" placeholder="XS1.z.…"></textarea><div class="actions" style="margin-top:12px"><button class="btn" id="addCodes">Add codes</button></div></div></details>
-  <p class="note" id="loadMsg">Nothing loaded yet.</p>
+  </div></details>
+  <p class="note" id="loadMsg"></p>
 
   <div id="out" hidden>
     <h2>Overview. <span id="ovSub"></span></h2>
@@ -78,11 +81,11 @@ tr.ctl td{color:var(--grey)}
     <textarea id="csvBox" class="code" hidden readonly></textarea>
   </div>
 </div>
-<footer><span>Data stays in this browser; nothing on this page is uploaded.</span></footer>
+<footer><span>Data stays in this browser; nothing you add here is uploaded.</span></footer>
 <script src="lib/jszip.min.js"></script>
-<script src="config.js?v=2.0"></script>
-<script src="stimuli.js?v=2.0"></script>
-<script src="common.js?v=2.0"></script>
-<script src="results.js?v=2.0"></script>
+<script src="config.js?v=2.1"></script>
+<script src="stimuli.js?v=2.1"></script>
+<script src="common.js?v=2.1"></script>
+<script src="results.js?v=2.1"></script>
 </body>
 </html>

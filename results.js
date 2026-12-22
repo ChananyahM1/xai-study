@@ -42,8 +42,8 @@ function wireDrop(el, input, fn) {
   el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); fn([...e.dataTransfer.files]); });
 }
 wireDrop($('drop'), $('files'), readFiles);
-wireDrop($('dropModel'), $('mfile'), async list => {
-  const rows = X.parseCSV(await list[0].text()); model = {};
+function setModel(rows) {
+  model = {};
   const byCls = Object.fromEntries(window.STIMULI.test.flatMap(p => [[p.wnid, p.id], [p.cls.toLowerCase(), p.id], [p.id, p.id]]));
   for (const r of rows) {
     const pid = byCls[(r.photo_id || r.wnid || r.class_name || '').toLowerCase()] || byCls[r.wnid] || r.photo_id;
@@ -51,8 +51,9 @@ wireDrop($('dropModel'), $('mfile'), async list => {
     const ok = r.model_correct ?? r.correct;
     if (pid && cond && ok !== undefined && ok !== '') model[pid + '|' + cond] = { correct: +ok, conf: r.model_confidence !== undefined && r.model_confidence !== '' ? +r.model_confidence : NaN };
   }
-  status(`Loaded ${Object.keys(model).length} model verdicts.`); render();
-});
+  return Object.keys(model).length;
+}
+wireDrop($('dropModel'), $('mfile'), async list => { status(`Loaded ${setModel(X.parseCSV(await list[0].text()))} model verdicts.`); render(); });
 $('addCodes').addEventListener('click', async () => {
   let added = 0, bad = 0;
   for (const cands of X.findCodes($('codes').value)) {
@@ -176,5 +177,27 @@ $('cpCsv').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(t); $('exMsg').textContent = 'Copied.'; $('csvBox').hidden = true; }
   catch (e) { $('csvBox').value = t; $('csvBox').hidden = false; $('csvBox').select(); $('exMsg').textContent = 'Clipboard blocked: press Ctrl+C (⌘C).'; }
 });
+/* ---------- automatic loading: needs the secret link from results-access.sql ---------- */
+const readKey = () => new URLSearchParams(location.hash.slice(1)).get('key');
+let key = readKey() || store.get('xs-key', '');
+async function loadLive() {
+  if (!key) { $('liveMsg').textContent = 'Not connected in this browser. Open your private results link once and this page will load the answers by itself.'; $('refresh').hidden = true; $('manual').open = true; return; }
+  $('refresh').hidden = false; $('refresh').disabled = true; $('liveMsg').textContent = 'Loading answers…';
+  try {
+    const r = await fetch(C.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/rpc/study_results', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ access_key: key }) });
+    if (!r.ok) throw new Error(r.status === 404 ? 'the one-time setup in Supabase has not been run yet' : 'the database answered with error ' + r.status);
+    const d = await r.json();
+    if (!d) { key = ''; store.set('xs-key', ''); $('refresh').hidden = true; $('liveMsg').textContent = 'This results link is no longer valid. Open the newest one.'; return; }
+    store.set('xs-key', key);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    addRows(d.trials); if (d.model.length) setModel(d.model);
+    status(''); render();
+    $('liveMsg').textContent = `Up to date as of ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` + (runs.size ? '' : ' No answers yet.');
+  } catch (e) { $('liveMsg').textContent = `Couldn't load the answers: ${e instanceof TypeError ? 'the database is not reachable. It may be paused in Supabase' : e.message}.`; }
+  finally { $('refresh').disabled = false; }
+}
+$('refresh').addEventListener('click', loadLive);
+addEventListener('hashchange', () => { const k = readKey(); if (k) { key = k; loadLive(); } });
+loadLive();
 window.__dash = { runs, render };
 }

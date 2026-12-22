@@ -12,6 +12,7 @@ A browser experiment comparing how people recognise photos with 95% of the pixel
 | `common.js`, `stimuli.js` | Shared code and the list of images |
 | `stim95/` | 225 images: 36 test photos × 6 methods, 4 attention checks, 2 practice, 3 for the instruction example |
 | `lib/jszip.min.js` | Lets the dashboard read OSF ZIP downloads |
+| `results-access.sql` | Lets the dashboard load answers by itself through a private link (run once in Supabase) |
 | `supabase.sql` | Creates the database table (run once in Supabase) |
 | `apps-script.gs` | Only if you switch to the Google Sheet option |
 
@@ -34,7 +35,9 @@ Have your professor read the consent text in `index.html` (search for "Purpose o
 
 On the free plan, Supabase pauses a project after about a week without activity. If that happens, open the project and click **Restore** before sharing the link again.
 
-**Getting your data:** in Supabase, open **Table Editor → trials → Export → CSV**. Drop that file onto the dashboard (`results.html`). For quick checks, the SQL Editor works too, e.g. `select run_id, count(*) from trials group by run_id;`.
+**Getting your data:** run `results-access.sql` once in the SQL Editor. It prints a private results link. Open that link and the dashboard loads all answers by itself, every time, in that browser. Anyone with the link can read the answers, so don't share it publicly; run the file again to replace it.
+
+You can also export by hand: in Supabase, open **Table Editor → trials → Export → CSV**. Drop that file onto the dashboard (`results.html`). For quick checks, the SQL Editor works too, e.g. `select run_id, count(*) from trials group by run_id;`.
 
 ## 3. Put it online: GitHub Pages (free, about 5 minutes)
 
